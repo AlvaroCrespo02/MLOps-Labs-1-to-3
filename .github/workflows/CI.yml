@@ -129,4 +129,6 @@ jobs:
         run: uv sync --locked
 
       - name: Deploy GUI
+        env:
+          API_URL: ${{ secrets.BACKEND_API_URL }}
         run: uv run modal deploy gui_app.py
