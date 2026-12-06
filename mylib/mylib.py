@@ -8,7 +8,7 @@ from PIL import Image
 CLASS_NAMES = ["cat", "dog", "bird"]
 
 
-def predict_class(image: Image.Image) -> str:
+def predict_class(_image: Image.Image) -> str:
     """Return a random class name (placeholder model for Lab 1)."""
     return random.choice(CLASS_NAMES)
 
