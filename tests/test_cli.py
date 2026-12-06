@@ -71,5 +71,7 @@ def test_grayscale_writes_mode_l_image(runner, image_file, tmp_path):
 
 
 def test_grayscale_missing_input_file_fails(runner, tmp_path):
-    result = runner.invoke(cli, ["grayscale", str(tmp_path / "nope.png"), str(tmp_path / "o.png")])
+    result = runner.invoke(
+        cli, ["grayscale", str(tmp_path / "nope.png"), str(tmp_path / "o.png")]
+    )
     assert result.exit_code == 2

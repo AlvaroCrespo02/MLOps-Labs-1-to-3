@@ -21,8 +21,9 @@ def make_image_bytes(fmt="PNG", size=(20, 20)) -> bytes:
     return buffer.getvalue()
 
 
-def post_prediction(client, file_bytes, content_type="image/png",
-                    width="32", height="32"):
+def post_prediction(
+    client, file_bytes, content_type="image/png", width="32", height="32"
+):
     """Send a multipart request to /prediction."""
     return client.post(
         "/prediction",
@@ -33,11 +34,15 @@ def post_prediction(client, file_bytes, content_type="image/png",
 
 # Correct inputs
 
-@pytest.mark.parametrize("fmt, content_type", [
-    ("PNG", "image/png"),
-    ("JPEG", "image/jpeg"),
-    ("WEBP", "image/webp"),
-])
+
+@pytest.mark.parametrize(
+    "fmt, content_type",
+    [
+        ("PNG", "image/png"),
+        ("JPEG", "image/jpeg"),
+        ("WEBP", "image/webp"),
+    ],
+)
 def test_prediction_accepts_supported_formats(client, fmt, content_type):
     response = post_prediction(client, make_image_bytes(fmt), content_type)
     assert response.status_code == 200
@@ -55,8 +60,11 @@ def test_prediction_accepts_maximum_dimensions(client):
 
 # Wrong inputs
 
+
 def test_prediction_rejects_unsupported_content_type(client):
-    response = post_prediction(client, make_image_bytes("PNG"), content_type="image/gif")
+    response = post_prediction(
+        client, make_image_bytes("PNG"), content_type="image/gif"
+    )
     assert response.status_code == 400
     assert response.json()["detail"] == "Unsupported image type"
 

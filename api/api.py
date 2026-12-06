@@ -3,7 +3,7 @@ REST API of the Image Processor built with FastAPI.
 
 Endpoints:
     GET  /            home page
-    GET  /health      health check 
+    GET  /health      health check
     POST /prediction  take an image and it's size
 """
 
@@ -31,6 +31,7 @@ ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 MAX_DIMENSION = 4096
 
+
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
     """Home page with a link to the interactive documentation (/docs)."""
@@ -41,6 +42,7 @@ def home(request: Request):
 def health():
     """Health check: it answers while the API is running."""
     return {"status": "ok"}
+
 
 @app.post("/prediction")
 async def prediction(
@@ -75,7 +77,9 @@ async def prediction(
             img.verify()  # checks the file is a valid, uncorrupted image
         pil_image = Image.open(io.BytesIO(data)).convert("RGB")
     except (UnidentifiedImageError, OSError, SyntaxError) as exc:
-        raise HTTPException(status_code=400, detail="Corrupted or invalid image") from exc
+        raise HTTPException(
+            status_code=400, detail="Corrupted or invalid image"
+        ) from exc
 
     try:
         predicted_class = predict_class(pil_image)

@@ -7,6 +7,7 @@ from PIL import Image
 
 from mylib.mylib import predict_class, resize_image, to_grayscale
 
+
 # We create a group of commands
 @click.group()
 def cli():
