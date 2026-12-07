@@ -1,9 +1,11 @@
 """Logic tests for mylib/mylib.py."""
 
 import pytest
+from unittest.mock import MagicMock
+
 from PIL import Image
 
-from mylib.mylib import CLASS_NAMES, predict_class, resize_image, to_grayscale
+from mylib.mylib import predict_class, resize_image, to_grayscale
 
 
 @pytest.fixture
@@ -11,8 +13,10 @@ def rgb_image():
     return Image.new("RGB", (100, 50), color=(255, 0, 0))
 
 
-def test_predict_class_returns_known_class(rgb_image):
-    assert predict_class(rgb_image) in CLASS_NAMES
+def test_predict_class_returns_label():
+    fake_classifier = MagicMock()
+    fake_classifier.predict.return_value = {"label": "Abyssinian", "index": 0}
+    assert predict_class(fake_classifier, Image.new("RGB", (10, 10))) == "Abyssinian"
 
 
 def test_resize_image_returns_requested_size(rgb_image):

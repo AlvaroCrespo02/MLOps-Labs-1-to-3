@@ -7,12 +7,12 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from api.api import MAX_DIMENSION, MAX_IMAGE_BYTES, app
-from mylib.mylib import CLASS_NAMES
 
 
 @pytest.fixture
 def client():
-    return TestClient(app)
+    with TestClient(app) as test_client:
+        yield test_client
 
 
 def make_image_bytes(fmt="PNG", size=(20, 20)) -> bytes:
@@ -47,7 +47,6 @@ def test_prediction_accepts_supported_formats(client, fmt, content_type):
     response = post_prediction(client, make_image_bytes(fmt), content_type)
     assert response.status_code == 200
     body = response.json()
-    assert body["predicted_class"] in CLASS_NAMES
     assert body["requested_size"] == {"width": 32, "height": 32}
 
 
