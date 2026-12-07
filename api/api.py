@@ -8,19 +8,31 @@ Endpoints:
 """
 
 import io
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from PIL import Image, UnidentifiedImageError
+from starlette.concurrency import run_in_threadpool
 
-from mylib.mylib import predict_class
+from mylib.mylib import load_classifier, load_metadata, predict_class
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Runs once at start-up: the model is loaded here, not on every request."""
+    _app.state.classifier = load_classifier()
+    _app.state.metadata = load_metadata()
+    yield
+
 
 app = FastAPI(
     title="API of the Image Processor using FastAPI",
-    description="API to perform arithmetical operations using mylib.calculator",
-    version="0.1.0",
+    description="API to classify pet breeds with an ONNX model",
+    version="0.2.0",
+    lifespan=lifespan,
 )
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
@@ -39,13 +51,20 @@ def home(request: Request):
 
 
 @app.get("/health")
-def health():
-    """Health check: it answers while the API is running."""
-    return {"status": "ok"}
+def health(request: Request):
+    """Health check: it answers while the API is running and reports the model in use."""
+    metadata = request.app.state.metadata
+    return {
+        "status": "ok",
+        "model": metadata["registered_model"],
+        "model_version": metadata["version"],
+        "providers": request.app.state.classifier.session.get_providers(),
+    }
 
 
 @app.post("/prediction")
 async def prediction(
+    request: Request,
     image: UploadFile = File(...),
     width: int = Form(...),
     height: int = Form(...),
@@ -82,7 +101,10 @@ async def prediction(
         ) from exc
 
     try:
-        predicted_class = predict_class(pil_image)
+        # Inference is CPU work: run it in a thread so the server keeps answering other requests
+        predicted_class = await run_in_threadpool(
+            predict_class, request.app.state.classifier, pil_image
+        )
     except Exception as exc:
         raise HTTPException(status_code=500, detail="Prediction failed") from exc
 

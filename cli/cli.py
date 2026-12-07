@@ -5,7 +5,7 @@ Main CLI or app entry point
 import click
 from PIL import Image
 
-from mylib.mylib import predict_class, resize_image, to_grayscale
+from mylib.mylib import load_classifier, predict_class, resize_image, to_grayscale
 
 
 # We create a group of commands
@@ -14,20 +14,14 @@ def cli():
     """Main CLI to process images."""
 
 
-# We create a command, named predict, which receives an image path and prints the predicted class
-@cli.command("predict")
-@click.argument("image_path", type=click.Path(exists=True, dir_okay=False))
-def predict_cli(image_path):
-    """Predict the class of an image (placeholder model).
-
-    Example:
-        uv run python cli.py predict photo.jpg
-    """
-
-    with Image.open(image_path) as image:
-        label = predict_class(image)
-
-    click.echo(click.style(label, fg="green"))
+@cli.command()
+@click.argument("image_path", type=click.Path(exists=True))
+def predict(image_path):
+    """Predict the pet breed of an image."""
+    classifier = load_classifier()
+    with Image.open(image_path) as img:
+        label = predict_class(classifier, img.convert("RGB"))
+    click.echo(label)
 
 
 # We create a command, named resize, which receives an image path, a width, a height and an output path

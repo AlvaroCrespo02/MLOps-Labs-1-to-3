@@ -2,15 +2,34 @@
 Image processing library
 """
 
-import random
+import json
+from pathlib import Path
+
 from PIL import Image
 
-CLASS_NAMES = ["cat", "dog", "bird"]
+from mylib.classifier import PetClassifier
+
+# Resolved from this file, so it works whatever the current directory is (also in Docker)
+MODEL_DIR = Path(__file__).resolve().parent.parent / "model"
+MODEL_PATH = MODEL_DIR / "model.onnx"
+LABELS_PATH = MODEL_DIR / "class_labels.json"
+METADATA_PATH = MODEL_DIR / "metadata.json"
 
 
-def predict_class(_image: Image.Image) -> str:
-    """Return a random class name (placeholder model for Lab 1)."""
-    return random.choice(CLASS_NAMES)
+def load_classifier() -> PetClassifier:
+    """Load the ONNX model once. Call it at API start-up, never per request."""
+    return PetClassifier(str(MODEL_PATH), str(LABELS_PATH))
+
+
+def load_metadata() -> dict:
+    """Return the metadata of the production model (registered model, version, metrics)."""
+    with open(METADATA_PATH, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def predict_class(classifier: PetClassifier, image: Image.Image) -> str:
+    """Return the breed predicted for the image."""
+    return classifier.predict(image)["label"]
 
 
 def resize_image(image: Image.Image, width: int, height: int) -> Image.Image:
