@@ -25,7 +25,7 @@ class PetClassifier:
     def preprocess(self, image: Image.Image) -> np.ndarray:
         """Match training: RGB, resize to 224x224, scale to [0, 1], channels first, batch dim.
         Normalization is inside the ONNX model, so it is not applied here."""
-        image = image.convert("RGB").resize((IMAGE_SIZE, IMAGE_SIZE), Image.BILINEAR)
+        image = image.convert("RGB").resize((IMAGE_SIZE, IMAGE_SIZE), Image.Resampling.BILINEAR)
         array = np.asarray(image, dtype=np.float32) / 255.0
         return array.transpose(2, 0, 1)[np.newaxis, ...]
 
