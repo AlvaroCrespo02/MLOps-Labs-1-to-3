@@ -1,0 +1,11 @@
+{
+  "registered_model": "oxford-pets-classifier",
+  "version": 1,
+  "run_id": "93aff1a72816427eb29cde0e862e0e29",
+  "model": "mobilenet_v2",
+  "metrics": {
+    "final_val_accuracy": 0.875,
+    "test_accuracy": 0.8601798855273917
+  },
+  "onnx_file_size_mb": 9.31
+}
