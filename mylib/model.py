@@ -30,6 +30,8 @@ def build_model(model_name: str, num_classes: int) -> nn.Sequential:
     if model_name == "resnet18":
         backbone.fc = nn.Linear(backbone.fc.in_features, num_classes)
     else:  # mobilenet_v2, mobilenet_v3_small, efficientnet_b0: last layer of classifier
-        backbone.classifier[-1] = nn.Linear(backbone.classifier[-1].in_features, num_classes)
+        backbone.classifier[-1] = nn.Linear(
+            backbone.classifier[-1].in_features, num_classes
+        )
 
     return nn.Sequential(Normalize(), backbone)
