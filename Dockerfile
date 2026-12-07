@@ -37,6 +37,7 @@ COPY --from=builder /install /usr/local
 COPY api ./api
 COPY mylib ./mylib
 COPY templates ./templates
+COPY model ./model
 
 # Note: the image runs as root because Modal adds its own layers to it (it installs
 # its client in the system Python). For other platforms (Render, Cloud Run...) add a
